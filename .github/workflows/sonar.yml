@@ -1,0 +1,27 @@
+name: SonarQube
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  sonar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install platformio
+      - run: pio run
+      - run: pio run -t compiledb
+      - uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=zatoooo
+            -Dsonar.projectKey=Zatoooo_WiFiManager
+            -Dsonar.cfamily.compile-commands=compile_commands.json
